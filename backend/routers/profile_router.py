@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from auth import (
@@ -11,13 +12,14 @@ from auth import (
     verify_password,
 )
 from database import get_db
-from models import NotificationPreference, User, Vehicle
+from models import Booking, NotificationPreference, User, Vehicle, VehicleHistory
 from schemas import (
     NotificationPreferenceRequest,
     UpdatePasswordRequest,
     UpdateProfileRequest,
     VehicleCreateRequest,
 )
+from services.history_service import log_vehicle_event
 
 
 router = APIRouter(prefix="/api/profile-api", tags=["profile"])
@@ -35,6 +37,15 @@ async def get_profile(
     )
 
     vehicles = db.query(Vehicle).filter(Vehicle.user_id == current_user.id).all()
+    history_counts = {
+        vehicle_id: count
+        for vehicle_id, count in (
+            db.query(VehicleHistory.vehicle_id, func.count(VehicleHistory.id))
+            .filter(VehicleHistory.user_id == current_user.id)
+            .group_by(VehicleHistory.vehicle_id)
+            .all()
+        )
+    }
 
     return {
         "user": {
@@ -50,6 +61,7 @@ async def get_profile(
                 "number_plate": vehicle.number_plate,
                 "vehicle_type": vehicle.vehicle_type,
                 "is_primary": vehicle.is_primary,
+                "history_count": history_counts.get(vehicle.id, 0),
             }
             for vehicle in vehicles
         ],
@@ -100,6 +112,14 @@ async def add_vehicle(
         is_primary=payload.is_primary,
     )
     db.add(vehicle)
+    db.flush()
+    log_vehicle_event(
+        db,
+        user_id=current_user.id,
+        vehicle_id=vehicle.id,
+        event_type="vehicle_added",
+        details=f"Vehicle {vehicle.number_plate} added from profile",
+    )
     db.commit()
     db.refresh(vehicle)
 
@@ -133,9 +153,67 @@ async def remove_vehicle(
     if remaining_count <= 1:
         raise HTTPException(status_code=400, detail="At least one vehicle is required")
 
+    has_history = (
+        db.query(VehicleHistory.id)
+        .filter(VehicleHistory.user_id == current_user.id, VehicleHistory.vehicle_id == vehicle.id)
+        .first()
+        is not None
+    )
+    has_bookings = (
+        db.query(Booking.id)
+        .filter(Booking.user_id == current_user.id, Booking.vehicle_id == vehicle.id)
+        .first()
+        is not None
+    )
+    if has_history or has_bookings:
+        raise HTTPException(
+            status_code=400,
+            detail="Vehicle has booking history and cannot be removed",
+        )
+
     db.delete(vehicle)
     db.commit()
     return {"message": "Vehicle removed"}
+
+
+@router.get("/vehicles/{vehicle_id}/history")
+async def vehicle_history(
+    vehicle_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    vehicle = (
+        db.query(Vehicle)
+        .filter(Vehicle.id == vehicle_id, Vehicle.user_id == current_user.id)
+        .first()
+    )
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Vehicle not found")
+
+    events = (
+        db.query(VehicleHistory)
+        .filter(VehicleHistory.user_id == current_user.id, VehicleHistory.vehicle_id == vehicle.id)
+        .order_by(VehicleHistory.created_at.desc())
+        .all()
+    )
+
+    return {
+        "vehicle": {
+            "id": vehicle.id,
+            "number_plate": vehicle.number_plate,
+            "vehicle_type": vehicle.vehicle_type,
+        },
+        "history": [
+            {
+                "id": item.id,
+                "event_type": item.event_type,
+                "details": item.details,
+                "booking_id": item.booking_id,
+                "created_at": item.created_at.isoformat() if item.created_at else None,
+            }
+            for item in events
+        ],
+    }
 
 
 @router.put("/notifications")

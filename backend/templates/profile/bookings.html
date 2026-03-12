@@ -54,6 +54,7 @@
           <div>
             <h3 data-testid="booking-ref-${booking.id}">${booking.booking_ref}</h3>
             <p class="text-muted" data-testid="booking-slot-${booking.id}">${booking.slot_code} • Zone ${booking.zone}</p>
+            <p class="text-muted" data-testid="booking-vehicle-${booking.id}">Vehicle: ${booking.vehicle_number} (${booking.vehicle_type.toUpperCase()})</p>
             <p class="text-muted" data-testid="booking-time-${booking.id}">${booking.check_in} → ${booking.check_out}</p>
             <p data-testid="booking-amount-${booking.id}">Amount: ₹${Number(booking.amount).toFixed(2)}</p>
             ${statusBadge(booking.status)}

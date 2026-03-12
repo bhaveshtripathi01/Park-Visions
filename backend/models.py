@@ -24,6 +24,7 @@ class User(Base):
     vehicles = relationship("Vehicle", back_populates="owner", cascade="all, delete-orphan")
     bookings = relationship("Booking", back_populates="user", cascade="all, delete-orphan")
     payments = relationship("Payment", back_populates="user", cascade="all, delete-orphan")
+    vehicle_history = relationship("VehicleHistory", back_populates="user", cascade="all, delete-orphan")
     preferences = relationship(
         "NotificationPreference",
         back_populates="user",
@@ -43,6 +44,7 @@ class Vehicle(Base):
 
     owner = relationship("User", back_populates="vehicles")
     bookings = relationship("Booking", back_populates="vehicle")
+    history_events = relationship("VehicleHistory", back_populates="vehicle")
 
 
 class ParkingSlot(Base):
@@ -81,6 +83,7 @@ class Booking(Base):
     slot = relationship("ParkingSlot", back_populates="bookings")
     vehicle = relationship("Vehicle", back_populates="bookings")
     payment = relationship("Payment", back_populates="booking", uselist=False)
+    history_events = relationship("VehicleHistory", back_populates="booking")
 
 
 class Payment(Base):
@@ -101,6 +104,22 @@ class Payment(Base):
 
     booking = relationship("Booking", back_populates="payment")
     user = relationship("User", back_populates="payments")
+
+
+class VehicleHistory(Base):
+    __tablename__ = "vehicle_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    vehicle_id = Column(Integer, ForeignKey("vehicles.id"), nullable=False, index=True)
+    booking_id = Column(Integer, ForeignKey("bookings.id"), nullable=True, index=True)
+    event_type = Column(String(60), nullable=False)
+    details = Column(String(255), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=now_utc, index=True)
+
+    user = relationship("User", back_populates="vehicle_history")
+    vehicle = relationship("Vehicle", back_populates="history_events")
+    booking = relationship("Booking", back_populates="history_events")
 
 
 class NotificationPreference(Base):

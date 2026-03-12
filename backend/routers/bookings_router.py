@@ -7,6 +7,7 @@ from auth import get_current_user, verify_csrf
 from database import get_db
 from models import Booking, User
 from schemas import BookingCreateRequest
+from services.history_service import log_vehicle_event
 from services.booking_service import create_booking
 from services.slot_service import get_live_counts, serialize_slot, slot_manager
 
@@ -29,6 +30,16 @@ async def create_booking_route(
         check_in=payload.check_in,
         check_out=payload.check_out,
     )
+
+    log_vehicle_event(
+        db,
+        user_id=current_user.id,
+        vehicle_id=booking.vehicle_id,
+        booking_id=booking.id,
+        event_type="booking_created",
+        details=f"Booking {booking.booking_ref} reserved slot {booking.slot.slot_code}",
+    )
+    db.commit()
 
     await slot_manager.broadcast(
         {
@@ -60,15 +71,15 @@ async def create_booking_route(
 
 @router.get("/my")
 async def my_bookings(
+    vehicle_id: int | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    bookings = (
-        db.query(Booking)
-        .filter(Booking.user_id == current_user.id)
-        .order_by(Booking.created_at.desc())
-        .all()
-    )
+    query = db.query(Booking).filter(Booking.user_id == current_user.id)
+    if vehicle_id:
+        query = query.filter(Booking.vehicle_id == vehicle_id)
+
+    bookings = query.order_by(Booking.created_at.desc()).all()
 
     return {
         "bookings": [
@@ -78,6 +89,9 @@ async def my_bookings(
                 "slot_code": booking.slot.slot_code,
                 "zone": booking.slot.zone,
                 "floor": booking.slot.floor,
+                "vehicle_id": booking.vehicle_id,
+                "vehicle_number": booking.vehicle.number_plate,
+                "vehicle_type": booking.vehicle.vehicle_type,
                 "duration_hours": booking.duration_hours,
                 "amount": booking.total,
                 "status": booking.status,
@@ -112,6 +126,14 @@ async def cancel_booking(
     booking.status = "cancelled"
     booking.slot.status = "available"
     booking.slot.last_updated = datetime.now(timezone.utc)
+    log_vehicle_event(
+        db,
+        user_id=current_user.id,
+        vehicle_id=booking.vehicle_id,
+        booking_id=booking.id,
+        event_type="booking_cancelled",
+        details=f"Booking {booking.booking_ref} cancelled by user",
+    )
 
     db.commit()
 

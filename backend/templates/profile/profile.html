@@ -35,6 +35,10 @@
       <button class="btn" type="submit" style="margin-top:.6rem;" data-testid="vehicle-add-submit-button">Add</button>
     </form>
     <div id="vehicle-list" class="vehicle-list" style="margin-top:.9rem;" data-testid="vehicle-list"></div>
+    <div id="vehicle-history-panel" class="card" style="margin-top:.9rem; display:none;" data-testid="vehicle-history-panel">
+      <h3 id="vehicle-history-title" data-testid="vehicle-history-title">Vehicle History</h3>
+      <div id="vehicle-history-list" style="display:grid; gap:.55rem; margin-top:.6rem;" data-testid="vehicle-history-list"></div>
+    </div>
   </div>
 
   <div class="card" data-testid="profile-notifications-card">
@@ -101,12 +105,28 @@
       <article class="card" data-testid="vehicle-card-${vehicle.id}">
         <h4><i class="fa-solid ${vehicleIcon(vehicle.vehicle_type)}"></i> ${vehicle.number_plate}</h4>
         <p class="text-muted" data-testid="vehicle-type-${vehicle.id}">${vehicle.vehicle_type.toUpperCase()}</p>
+        <p class="text-muted" data-testid="vehicle-history-count-${vehicle.id}">History records: ${vehicle.history_count || 0}</p>
         ${vehicle.is_primary ? '<span class="badge" style="border-color:rgba(0,212,255,.4);">Primary</span>' : ""}
-        <button class="btn danger" style="margin-top:.6rem;" data-remove-vehicle="${vehicle.id}" data-testid="vehicle-remove-${vehicle.id}">Remove</button>
+        <div style="display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.6rem;">
+          <button class="btn" data-view-history="${vehicle.id}" data-testid="vehicle-view-history-${vehicle.id}">View History</button>
+          <button class="btn danger" data-remove-vehicle="${vehicle.id}" data-testid="vehicle-remove-${vehicle.id}">Remove</button>
+        </div>
       </article>
     `,
       )
       .join("");
+
+    vehicleList.querySelectorAll("[data-view-history]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const vehicleId = button.getAttribute("data-view-history");
+        try {
+          const data = await window.ParkVision.fetchJSON(`/api/profile-api/vehicles/${vehicleId}/history`);
+          renderVehicleHistory(data);
+        } catch (error) {
+          window.ParkVision.showToast(error.message, "error");
+        }
+      });
+    });
 
     vehicleList.querySelectorAll("[data-remove-vehicle]").forEach((button) => {
       button.addEventListener("click", async () => {
@@ -121,6 +141,38 @@
         }
       });
     });
+  }
+
+  function prettyEventLabel(eventType) {
+    return String(eventType || "")
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  }
+
+  function renderVehicleHistory(data) {
+    const panel = document.getElementById("vehicle-history-panel");
+    const title = document.getElementById("vehicle-history-title");
+    const list = document.getElementById("vehicle-history-list");
+    panel.style.display = "block";
+    title.textContent = `Vehicle History — ${data.vehicle.number_plate}`;
+
+    if (!data.history.length) {
+      list.innerHTML = '<p class="text-muted" data-testid="vehicle-history-empty">No history found for this vehicle yet.</p>';
+      return;
+    }
+
+    list.innerHTML = data.history
+      .map(
+        (item) => `
+          <article class="card" data-testid="vehicle-history-item-${item.id}" style="padding:.65rem;">
+            <strong data-testid="vehicle-history-event-${item.id}">${prettyEventLabel(item.event_type)}</strong>
+            <p class="text-muted" data-testid="vehicle-history-details-${item.id}">${item.details || "No additional details"}</p>
+            <small class="text-muted" data-testid="vehicle-history-date-${item.id}">${item.created_at || ""}</small>
+          </article>
+        `,
+      )
+      .join("");
   }
 
   function fillForm() {

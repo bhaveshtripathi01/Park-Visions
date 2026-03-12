@@ -5,7 +5,7 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
 
 ## Architecture Decisions
 - **Backend**: FastAPI app modularized into routers (`auth`, `slots`, `bookings`, `payments`, `profile`, `pages`) and services (`slot_service`, `booking_service`, `payment_service`).
-- **Database**: SQLite + SQLAlchemy models (`User`, `Vehicle`, `ParkingSlot`, `Booking`, `Payment`, `NotificationPreference`).
+- **Database**: SQLite + SQLAlchemy models (`User`, `Vehicle`, `ParkingSlot`, `Booking`, `Payment`, `NotificationPreference`, `VehicleHistory`).
 - **Frontend**: Server-rendered Jinja2 templates + handcrafted CSS + vanilla JS modules.
 - **Auth/Security**: JWT in HttpOnly cookie, bcrypt hashing, CSRF token cookie + `X-CSRF-Token` enforcement on mutating routes, slowapi rate limiting on auth routes.
 - **Realtime**: WebSocket `/api/ws/slots` + fallback polling and background slot simulation.
@@ -39,6 +39,11 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
   - `/api/profile` page vs JSON route conflict (moved JSON to `/api/profile-api`).
   - `/api/slots/live-counts` path collision order fix.
   - Font Awesome CDN SRI mismatch causing icon rendering failure.
+- Added **vehicle history persistence**:
+  - New `vehicle_history` table to store vehicle lifecycle + booking/payment events.
+  - Events now logged for registration, vehicle add, booking creation, booking cancellation, and payment success/failure.
+  - New API `GET /api/profile-api/vehicles/{vehicle_id}/history` and profile UI “View History” panel.
+  - Prevented deletion of vehicles that already have booking/history records to preserve audit continuity.
 
 ## Prioritized Backlog
 ### P0 (Must)

@@ -7,6 +7,7 @@ from auth import get_current_user, verify_csrf
 from database import get_db
 from models import Booking, Payment, User
 from schemas import PaymentInitiateRequest, PaymentVerifyRequest, PromoCodeRequest
+from services.history_service import log_vehicle_event
 from services.payment_service import create_payment_session, verify_payment
 from services.slot_service import get_live_counts, serialize_slot, slot_manager
 
@@ -64,6 +65,26 @@ async def verify_payment_route(
         raise HTTPException(status_code=404, detail="Payment not found")
 
     payment, booking = verify_payment(db, payload.payment_id)
+
+    if payment.status == "success":
+        log_vehicle_event(
+            db,
+            user_id=current_user.id,
+            vehicle_id=booking.vehicle_id,
+            booking_id=booking.id,
+            event_type="payment_success",
+            details=f"Payment successful for booking {booking.booking_ref}",
+        )
+    else:
+        log_vehicle_event(
+            db,
+            user_id=current_user.id,
+            vehicle_id=booking.vehicle_id,
+            booking_id=booking.id,
+            event_type="payment_failed",
+            details=f"Payment failed for booking {booking.booking_ref}",
+        )
+    db.commit()
 
     await slot_manager.broadcast(
         {

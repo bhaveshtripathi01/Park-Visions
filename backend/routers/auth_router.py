@@ -17,6 +17,7 @@ from auth import (
 from database import get_db
 from models import NotificationPreference, User, Vehicle
 from schemas import LoginRequest, RegisterRequest
+from services.history_service import log_vehicle_event
 
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -67,6 +68,14 @@ async def register(
     )
     db.add(vehicle)
     db.add(NotificationPreference(user_id=user.id))
+    db.flush()
+    log_vehicle_event(
+        db,
+        user_id=user.id,
+        vehicle_id=vehicle.id,
+        event_type="vehicle_registered",
+        details=f"Primary vehicle {vehicle.number_plate} added during registration",
+    )
     db.commit()
 
     return {
