@@ -89,7 +89,7 @@ async def verify_payment_route(
     }
 
 
-@router.get("/{payment_id}/receipt")
+@router.get("/{payment_id}/receipt-data")
 async def payment_receipt_data(
     payment_id: int,
     db: Session = Depends(get_db),

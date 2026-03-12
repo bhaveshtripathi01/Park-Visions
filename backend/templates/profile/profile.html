@@ -113,7 +113,7 @@
         const vehicleId = button.getAttribute("data-remove-vehicle");
         if (!confirm("Remove this vehicle?")) return;
         try {
-          await window.ParkVision.fetchJSON(`/api/profile/vehicles/${vehicleId}`, { method: "DELETE" });
+          await window.ParkVision.fetchJSON(`/api/profile-api/vehicles/${vehicleId}`, { method: "DELETE" });
           await loadProfile();
           window.ParkVision.showToast("Vehicle removed");
         } catch (error) {
@@ -135,14 +135,14 @@
   }
 
   async function loadProfile() {
-    const data = await window.ParkVision.fetchJSON("/api/profile");
+    const data = await window.ParkVision.fetchJSON("/api/profile-api");
     profileState = data;
     fillForm();
   }
 
   document.getElementById("profile-save-button").addEventListener("click", async () => {
     try {
-      await window.ParkVision.fetchJSON("/api/profile", {
+      await window.ParkVision.fetchJSON("/api/profile-api", {
         method: "PUT",
         body: JSON.stringify({ full_name: nameInput.value, phone: phoneInput.value }),
       });
@@ -160,7 +160,7 @@
   vehicleAddForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
-      await window.ParkVision.fetchJSON("/api/profile/vehicles", {
+      await window.ParkVision.fetchJSON("/api/profile-api/vehicles", {
         method: "POST",
         body: JSON.stringify({
           number_plate: document.getElementById("vehicle-number").value,
@@ -178,7 +178,7 @@
 
   document.getElementById("save-prefs").addEventListener("click", async () => {
     try {
-      await window.ParkVision.fetchJSON("/api/profile/notifications", {
+      await window.ParkVision.fetchJSON("/api/profile-api/notifications", {
         method: "PUT",
         body: JSON.stringify({
           booking_reminders: document.getElementById("pref-booking-reminders").checked,
@@ -200,7 +200,7 @@
   document.getElementById("password-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
-      await window.ParkVision.fetchJSON("/api/profile/password", {
+      await window.ParkVision.fetchJSON("/api/profile-api/password", {
         method: "PUT",
         body: JSON.stringify({
           current_password: document.getElementById("password-current").value,
@@ -219,7 +219,7 @@
     const value = document.getElementById("delete-confirm").value;
     if (!confirm("This action cannot be undone. Continue?")) return;
     try {
-      const data = await window.ParkVision.fetchJSON(`/api/profile/delete-account?confirm=${encodeURIComponent(value)}`, {
+      const data = await window.ParkVision.fetchJSON(`/api/profile-api/delete-account?confirm=${encodeURIComponent(value)}`, {
         method: "DELETE",
       });
       window.ParkVision.showToast("Account deleted");

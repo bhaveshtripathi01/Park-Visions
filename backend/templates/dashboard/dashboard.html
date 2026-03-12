@@ -57,6 +57,6 @@
 <script>
   window.DASHBOARD_VEHICLES = {{ vehicles_json | safe }};
 </script>
-<script src="{{ url_for('static', path='js/websocket.js') }}"></script>
-<script src="{{ url_for('static', path='js/parking-grid.js') }}"></script>
+<script src="/api/static/js/websocket.js"></script>
+<script src="/api/static/js/parking-grid.js"></script>
 {% endblock %}

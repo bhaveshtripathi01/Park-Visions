@@ -36,6 +36,11 @@ async def get_slots(
     }
 
 
+@router.get("/slots/live-counts")
+async def get_counts(db: Session = Depends(get_db)):
+    return get_live_counts(db)
+
+
 @router.get("/slots/{slot_id}")
 async def get_slot(slot_id: int, db: Session = Depends(get_db)):
     slot = db.query(ParkingSlot).filter(ParkingSlot.id == slot_id).first()
@@ -60,11 +65,6 @@ async def get_slot(slot_id: int, db: Session = Depends(get_db)):
         if current_booking
         else None,
     }
-
-
-@router.get("/slots/live-counts")
-async def get_counts(db: Session = Depends(get_db)):
-    return get_live_counts(db)
 
 
 @router.websocket("/ws/slots")

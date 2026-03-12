@@ -18,9 +18,9 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-    <link rel="stylesheet" href="{{ url_for('static', path='css/base.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', path='css/components.css') }}" />
-    <link rel="stylesheet" href="{{ url_for('static', path='css/pages.css') }}" />
+    <link rel="stylesheet" href="/api/static/css/base.css" />
+    <link rel="stylesheet" href="/api/static/css/components.css" />
+    <link rel="stylesheet" href="/api/static/css/pages.css" />
     {% block head_extra %}{% endblock %}
   </head>
   <body>
@@ -91,7 +91,7 @@
     <script>
       window.PARK_VISION_USER = {{ user_json | safe }};
     </script>
-    <script src="{{ url_for('static', path='js/main.js') }}"></script>
+    <script src="/api/static/js/main.js"></script>
     {% block scripts %}{% endblock %}
   </body>
 </html>

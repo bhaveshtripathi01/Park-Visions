@@ -20,7 +20,7 @@ from schemas import (
 )
 
 
-router = APIRouter(prefix="/api/profile", tags=["profile"])
+router = APIRouter(prefix="/api/profile-api", tags=["profile"])
 
 
 @router.get("")
