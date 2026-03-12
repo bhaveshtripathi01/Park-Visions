@@ -16,10 +16,15 @@
     </div>
   </div>
 
-  <div class="glass mini-grid" data-testid="landing-floating-mini-grid">
-    {% for _ in range(12) %}
-    <div class="mini-cell" data-testid="landing-mini-slot-cell"></div>
-    {% endfor %}
+  <div class="hero-visual" data-testid="landing-floating-mini-grid">
+    <div class="hero-illustration card" data-testid="landing-hero-illustration">
+      <img src="/api/static/images/parking-hero.svg" alt="Parking illustration" data-testid="landing-illustration-image" />
+    </div>
+    <div class="glass mini-grid" data-testid="landing-mini-grid-overlay">
+      {% for _ in range(12) %}
+      <div class="mini-cell" data-testid="landing-mini-slot-cell"></div>
+      {% endfor %}
+    </div>
   </div>
 </section>
 

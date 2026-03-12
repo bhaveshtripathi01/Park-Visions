@@ -1,20 +1,21 @@
 .hero {
-    padding: 4.8rem 0 3rem;
+    padding: 3.8rem 0 2.8rem;
     display: grid;
-    gap: 2rem;
+    gap: 2.4rem;
     grid-template-columns: 1.2fr 1fr;
     align-items: center;
 }
 
 .hero-title {
-    font-size: clamp(2.1rem, 5vw, 4rem);
-    line-height: 1.08;
+    font-size: clamp(2.1rem, 5vw, 3.9rem);
+    line-height: 1.14;
+    color: #4a5774;
 }
 
 .hero-sub {
     margin-top: 0.9rem;
     color: var(--text-muted);
-    font-size: clamp(1rem, 2.1vw, 1.22rem);
+    font-size: clamp(1.05rem, 2.1vw, 1.25rem);
 }
 
 .hero-actions {
@@ -24,18 +25,36 @@
     margin-top: 1.3rem;
 }
 
+.hero-visual {
+    display: grid;
+    gap: 0.8rem;
+}
+
+.hero-illustration {
+    padding: 0.8rem;
+    background: #fffdf9;
+}
+
+.hero-illustration img {
+    width: 100%;
+    display: block;
+    border-radius: 16px;
+}
+
 .mini-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.6rem;
-    padding: 1.2rem;
+    gap: 0.55rem;
+    padding: 0.8rem;
+    background: #ffffff;
+    box-shadow: var(--shadow-soft);
 }
 
 .mini-cell {
     border-radius: 10px;
-    height: 62px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    height: 56px;
+    background: #faf7f3;
+    border: 1px solid #eadfce;
     animation: miniPulse 2.3s ease-in-out infinite;
 }
 
@@ -52,7 +71,7 @@
 }
 
 .section {
-    padding: 3rem 0;
+    padding: 2.4rem 0;
 }
 
 .feature-grid {
@@ -74,17 +93,18 @@
 }
 
 .stats-bar {
-    border: 1px solid rgba(0, 212, 255, 0.3);
+    border: 1px solid #e8ddce;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 0.8rem;
     padding: 1rem;
+    background: #fff;
 }
 
 .stats-item strong {
     display: block;
-    font-family: "Orbitron", sans-serif;
-    color: var(--accent-cyan);
+    font-family: "Poppins", sans-serif;
+    color: #52648a;
     font-size: clamp(1.4rem, 3vw, 2rem);
 }
 
@@ -103,7 +123,7 @@
 }
 
 .live-pill {
-    border: 1px solid rgba(0, 255, 136, 0.35);
+    border: 1px solid #d0e8d8;
     border-radius: 999px;
     padding: 0.3rem 0.7rem;
     display: inline-flex;
@@ -118,7 +138,7 @@
     height: 8px;
     border-radius: 50%;
     background: var(--accent-green);
-    box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.9);
+    box-shadow: 0 0 0 0 rgba(87, 191, 122, 0.8);
     animation: pulseDot 1.6s infinite;
 }
 
@@ -150,8 +170,8 @@
     border-radius: var(--radius-lg);
     min-height: 180px;
     padding: 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(8, 12, 25, 0.8));
+    border: 1px solid #e7dacb;
+    background: linear-gradient(140deg, #fdf0ea, #f8f2ea 55%, #eef2fa);
     transform-style: preserve-3d;
     transition: transform 350ms ease;
 }
@@ -171,7 +191,7 @@
     width: 90px;
     height: 90px;
     border-radius: 50%;
-    border: 2px solid rgba(0, 255, 136, 0.7);
+    border: 2px solid #77c891;
     display: grid;
     place-items: center;
     color: var(--accent-green);
@@ -206,7 +226,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid #ece0d0;
     padding: 0.6rem 0;
 }
 
@@ -214,8 +234,8 @@
     width: 46px;
     height: 26px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #e2d4c2;
+    background: #f3ebdf;
     position: relative;
     cursor: pointer;
 }
@@ -231,13 +251,28 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #fff;
+    background: #ffffff;
     transition: transform 220ms ease;
 }
 
 .switch input:checked + span {
     transform: translateX(20px);
-    background: var(--accent-cyan);
+    background: var(--accent-main);
+}
+
+.auth-illustration {
+    padding: 0.65rem;
+    margin-top: 0.3rem;
+}
+
+.auth-illustration img {
+    width: 100%;
+    border-radius: 14px;
+    display: block;
+}
+
+.split-shell {
+    background: linear-gradient(180deg, #fff8ee 0%, #fffdf9 100%);
 }
 
 .confetti {

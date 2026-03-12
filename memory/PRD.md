@@ -44,6 +44,11 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
   - Events now logged for registration, vehicle add, booking creation, booking cancellation, and payment success/failure.
   - New API `GET /api/profile-api/vehicles/{vehicle_id}/history` and profile UI “View History” panel.
   - Prevented deletion of vehicles that already have booking/history records to preserve audit continuity.
+- Applied full **humanized UI redesign** (all pages) based on user references:
+  - Shifted from futuristic dark style to soft cream/white muted-blue aesthetic.
+  - Updated typography to `Poppins` + `Source Sans 3`.
+  - Added flat vector-style illustrations on landing and auth pages.
+  - Restyled buttons, cards, forms, tabs, dashboard grid, and profile/bookings/payment surfaces to look more organic and less AI-generated while preserving all existing content and flows.
 
 ## Prioritized Backlog
 ### P0 (Must)

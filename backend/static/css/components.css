@@ -1,20 +1,26 @@
 .btn {
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid #ddcfbe;
     border-radius: 999px;
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.04);
-    font-family: "Orbitron", sans-serif;
-    letter-spacing: 0.03em;
-    padding: 0.65rem 1.15rem;
+    color: #586581;
+    background: #fffaf5;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    padding: 0.58rem 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     cursor: pointer;
-    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease,
-        background-color 220ms ease;
+    transition: color 220ms ease, box-shadow 220ms ease, border-color 220ms ease,
+        background-color 220ms ease, transform 220ms ease;
 }
 
 .btn:hover {
-    transform: translateY(-2px);
-    border-color: rgba(0, 212, 255, 0.45);
-    box-shadow: 0 0 16px rgba(0, 212, 255, 0.28);
+    transform: translateY(-1px);
+    border-color: #d8c5b0;
+    background: #fff1e7;
+    color: #4a5978;
+    box-shadow: 0 8px 16px rgba(68, 76, 96, 0.12);
 }
 
 .btn:disabled {
@@ -23,12 +29,15 @@
 }
 
 .btn.primary {
-    background: linear-gradient(120deg, rgba(0, 212, 255, 0.25), rgba(0, 255, 136, 0.25));
-    border-color: rgba(0, 212, 255, 0.55);
+    color: #ffffff;
+    border-color: #ea654b;
+    background: linear-gradient(180deg, #f68361, #ef6b4f);
 }
 
 .btn.danger {
-    border-color: rgba(255, 59, 92, 0.5);
+    color: #a64641;
+    border-color: #e8b4af;
+    background: #fff4f2;
 }
 
 .btn.full {
@@ -38,9 +47,9 @@
 
 .card {
     border-radius: var(--radius-lg);
-    border: 1px solid var(--border-glass);
-    background: var(--glass);
-    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-soft);
+    background: var(--bg-secondary);
+    box-shadow: var(--shadow-soft);
     padding: 1.2rem;
 }
 
@@ -49,12 +58,12 @@
 .textarea {
     width: 100%;
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #e2d9ce;
+    background: #ffffff;
     color: var(--text-primary);
-    padding: 0.68rem 0.8rem;
+    padding: 0.72rem 0.86rem;
     font-size: 1rem;
-    font-family: "Rajdhani", sans-serif;
+    font-family: "Source Sans 3", sans-serif;
     outline: none;
     transition: border-color 220ms ease, box-shadow 220ms ease;
 }
@@ -62,8 +71,8 @@
 .input:focus,
 .select:focus,
 .textarea:focus {
-    border-color: rgba(0, 212, 255, 0.65);
-    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+    border-color: #f2a38f;
+    box-shadow: 0 0 0 3px #ffe3db;
 }
 
 .field {
@@ -79,11 +88,11 @@
 
 .field.error .input,
 .field.error .select {
-    border-color: rgba(255, 59, 92, 0.8);
+    border-color: #e36a5f;
 }
 
 .error-message {
-    color: #ff8ea2;
+    color: #d55d5a;
     font-size: 0.82rem;
     min-height: 1em;
 }
@@ -96,15 +105,15 @@
 
 .kpi-card {
     border-radius: var(--radius-md);
-    border: 1px solid rgba(0, 212, 255, 0.25);
-    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid #e7ddd2;
+    background: #fffdfa;
     padding: 0.9rem;
 }
 
 .kpi-value {
-    font-family: "Orbitron", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 1.55rem;
-    color: var(--accent-cyan);
+    color: #516187;
 }
 
 .tabs {
@@ -115,18 +124,18 @@
 
 .tab-btn {
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #dfd5c8;
+    background: #fffaf4;
     color: var(--text-muted);
     padding: 0.45rem 0.9rem;
     cursor: pointer;
-    transition: all 220ms ease;
+    transition: color 220ms ease, background-color 220ms ease, border-color 220ms ease;
 }
 
 .tab-btn.active {
-    color: var(--text-primary);
-    border-color: rgba(0, 212, 255, 0.5);
-    background: rgba(0, 212, 255, 0.16);
+    color: #ffffff;
+    border-color: #ef6a4f;
+    background: #ef6a4f;
 }
 
 .slot-grid {
@@ -137,8 +146,8 @@
 
 .slot-card {
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #e3dacd;
+    background: #fff;
     padding: 0.75rem;
     display: grid;
     gap: 0.45rem;
@@ -146,27 +155,27 @@
 }
 
 .slot-card.available {
-    border-color: rgba(0, 255, 136, 0.42);
+    border-color: #b8e7c8;
     cursor: pointer;
 }
 
 .slot-card.available:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 0 14px rgba(0, 255, 136, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(87, 191, 122, 0.2);
 }
 
 .slot-card.occupied {
-    border-color: rgba(255, 59, 92, 0.42);
+    border-color: #efc7c3;
     opacity: 0.88;
 }
 
 .slot-card.reserved {
-    border-color: rgba(255, 184, 0, 0.52);
+    border-color: #efd9a3;
 }
 
 .slot-card.mine {
-    border-color: rgba(0, 212, 255, 0.75);
-    box-shadow: 0 0 16px rgba(0, 212, 255, 0.3);
+    border-color: #9fb2d9;
+    box-shadow: 0 8px 16px rgba(96, 114, 156, 0.16);
 }
 
 .slot-top {
@@ -197,7 +206,7 @@
 .modal {
     position: fixed;
     inset: 0;
-    background: rgba(5, 8, 17, 0.74);
+    background: rgba(64, 71, 93, 0.34);
     display: none;
     align-items: center;
     justify-content: center;
@@ -214,8 +223,8 @@
     max-height: 90vh;
     overflow-y: auto;
     border-radius: var(--radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: linear-gradient(145deg, rgba(13, 20, 38, 0.95), rgba(8, 13, 23, 0.96));
+    border: 1px solid #e2d6c7;
+    background: #fff9f2;
     padding: 1.2rem;
 }
 
@@ -226,7 +235,7 @@
 }
 
 .visual-pane {
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid #ece1d4;
     padding: 2rem;
     display: grid;
     align-content: center;
@@ -242,8 +251,8 @@
 .loading-spinner {
     width: 16px;
     height: 16px;
-    border: 2px solid rgba(255, 255, 255, 0.22);
-    border-top-color: var(--accent-cyan);
+    border: 2px solid #ecded0;
+    border-top-color: var(--accent-main);
     border-radius: 50%;
     animation: spin 800ms linear infinite;
     display: inline-block;
@@ -262,7 +271,7 @@
 
     .visual-pane {
         border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid #ece1d4;
         min-height: 250px;
     }
 }
