@@ -275,6 +275,49 @@
     background: linear-gradient(180deg, #fff8ee 0%, #fffdf9 100%);
 }
 
+.camera-grid-shell {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.camera-grid-shell > :last-child {
+    grid-column: 1 / -1;
+}
+
+.camera-stream-stage {
+    position: relative;
+    margin-top: 0.8rem;
+    width: 100%;
+    min-height: 340px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e4d8ca;
+    background: #fbf6ef;
+}
+
+.camera-stream-stage img {
+    width: 100%;
+    display: block;
+    min-height: 340px;
+    object-fit: contain;
+    background: #f8f2e8;
+}
+
+.camera-stream-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+.source-active {
+    border-color: #f2b9ab !important;
+    background: #fff6f1;
+}
+
 .confetti {
     position: absolute;
     inset: 0;
@@ -307,6 +350,10 @@
     }
 
     .booking-card {
+        grid-template-columns: 1fr;
+    }
+
+    .camera-grid-shell {
         grid-template-columns: 1fr;
     }
 }

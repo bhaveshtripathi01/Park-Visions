@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Camera AI Center — Park Vision{% endblock %}
+
+{% block content %}
+<section id="camera-center-page" class="container section" data-testid="camera-center-page">
+  <div class="dashboard-top" data-testid="camera-center-header">
+    <div>
+      <h1 data-testid="camera-center-heading">Real-Time Camera + ML Detection</h1>
+      <p class="text-muted" data-testid="camera-center-subheading">Webcam and external cameras with YOLOv8 occupancy detection.</p>
+    </div>
+    <a href="/api/dashboard" class="btn" data-testid="camera-center-back-dashboard-link">Back to Dashboard</a>
+  </div>
+
+  <div class="camera-grid-shell" data-testid="camera-grid-shell">
+    <article class="card" data-testid="camera-source-setup-card">
+      <h2 data-testid="camera-source-setup-title">Add Camera Source</h2>
+      <form id="camera-source-form" style="display:grid; gap:.8rem; margin-top:.8rem;" data-testid="camera-source-form">
+        <div class="field">
+          <label for="camera-source-name">Source Name</label>
+          <input id="camera-source-name" class="input" placeholder="Front Gate Camera" required data-testid="camera-source-name-input" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="camera-source-type">Source Type</label>
+            <select id="camera-source-type" class="select" data-testid="camera-source-type-select">
+              <option value="webcam">Laptop Webcam</option>
+              <option value="ip">External IP/RTSP/HTTP Camera</option>
+            </select>
+          </div>
+          <div class="field" id="camera-device-index-field">
+            <label for="camera-device-index">Webcam Index</label>
+            <input id="camera-device-index" class="input" type="number" min="0" value="0" data-testid="camera-device-index-input" />
+          </div>
+        </div>
+        <div class="field" id="camera-stream-url-field" style="display:none;">
+          <label for="camera-stream-url">Camera URL (RTSP/HTTP/MJPEG)</label>
+          <input id="camera-stream-url" class="input" placeholder="rtsp://user:pass@ip:554/stream1" data-testid="camera-stream-url-input" />
+        </div>
+        <button class="btn primary" type="submit" data-testid="camera-add-source-button">Add Source</button>
+      </form>
+      <div id="camera-source-list" style="display:grid; gap:.6rem; margin-top:1rem;" data-testid="camera-source-list"></div>
+    </article>
+
+    <article class="card" data-testid="camera-live-view-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap;">
+        <h2 data-testid="camera-live-view-title">Live Feed</h2>
+        <div class="tabs" data-testid="camera-live-controls">
+          <button id="camera-start-btn" class="btn" data-testid="camera-start-button">Start</button>
+          <button id="camera-stop-btn" class="btn danger" data-testid="camera-stop-button">Stop</button>
+        </div>
+      </div>
+      <div class="camera-stream-stage" data-testid="camera-stream-stage">
+        <img id="camera-stream-image" alt="Camera stream" data-testid="camera-stream-image" />
+        <canvas id="camera-overlay-canvas" data-testid="camera-overlay-canvas"></canvas>
+      </div>
+
+      <div class="kpi-grid" style="margin-top:.8rem;" data-testid="camera-status-kpis">
+        <article class="kpi-card" data-testid="camera-status-running-card"><small>Running</small><div id="camera-status-running" class="kpi-value" data-testid="camera-status-running">No</div></article>
+        <article class="kpi-card" data-testid="camera-status-detection-card"><small>Detections</small><div id="camera-status-detections" class="kpi-value" data-testid="camera-status-detections">0</div></article>
+        <article class="kpi-card" data-testid="camera-status-fps-card"><small>FPS</small><div id="camera-status-fps" class="kpi-value" data-testid="camera-status-fps">0</div></article>
+      </div>
+      <p id="camera-status-error" class="error-message" data-testid="camera-status-error-text"></p>
+    </article>
+
+    <article class="card" data-testid="camera-slot-mapping-card">
+      <h2 data-testid="camera-slot-mapping-title">Manual Slot Polygon Mapping</h2>
+      <p class="text-muted" data-testid="camera-slot-mapping-subtitle">Select slot, click at least 3 points on the video overlay, then save mapping.</p>
+      <div class="field-row" style="margin-top:.8rem;">
+        <div class="field">
+          <label for="camera-slot-select">Parking Slot</label>
+          <select id="camera-slot-select" class="select" data-testid="camera-slot-select"></select>
+        </div>
+        <div class="field">
+          <label>Points Added</label>
+          <input id="camera-points-count" class="input" readonly value="0" data-testid="camera-points-count-input" />
+        </div>
+      </div>
+      <div class="tabs" style="margin-top:.8rem;" data-testid="camera-polygon-actions">
+        <button id="camera-clear-points" class="btn" data-testid="camera-clear-points-button">Clear Points</button>
+        <button id="camera-save-polygon" class="btn primary" data-testid="camera-save-polygon-button">Save Polygon</button>
+      </div>
+      <div id="camera-polygons-list" style="display:grid; gap:.55rem; margin-top:1rem;" data-testid="camera-polygons-list"></div>
+    </article>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.CAMERA_CENTER_SOURCES = {{ camera_sources_json | safe }};
+</script>
+<script src="/api/static/js/camera-center.js"></script>
+{% endblock %}

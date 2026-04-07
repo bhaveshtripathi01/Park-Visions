@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from auth import get_current_user_optional
 from database import get_db
-from models import Booking, Payment, Vehicle
+from models import Booking, CameraSource, Payment, Vehicle
 
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -170,6 +170,37 @@ async def profile_page(request: Request, db: Session = Depends(get_db)):
     return templates.TemplateResponse(
         "profile/profile.html",
         template_context(request, user),
+    )
+
+
+@router.get("/camera-center")
+async def camera_center_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user_optional(request, db)
+    if not user:
+        return RedirectResponse(url="/api/login", status_code=302)
+
+    sources = db.query(CameraSource).filter(CameraSource.user_id == user.id).order_by(CameraSource.id.desc()).all()
+    return templates.TemplateResponse(
+        "camera/camera_center.html",
+        template_context(
+            request,
+            user,
+            {
+                "camera_sources_json": json.dumps(
+                    [
+                        {
+                            "id": source.id,
+                            "name": source.name,
+                            "source_type": source.source_type,
+                            "stream_url": source.stream_url,
+                            "device_index": source.device_index,
+                            "is_active": source.is_active,
+                        }
+                        for source in sources
+                    ]
+                )
+            },
+        ),
     )
 
 

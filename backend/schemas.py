@@ -67,3 +67,15 @@ class PromoCodeRequest(BaseModel):
     @classmethod
     def normalize_code(cls, value: str):
         return value.strip().upper()
+
+
+class CameraSourceCreateRequest(BaseModel):
+    name: str
+    source_type: str
+    stream_url: Optional[str] = None
+    device_index: Optional[int] = None
+
+
+class SlotPolygonSaveRequest(BaseModel):
+    slot_id: int
+    points: list[list[float]]

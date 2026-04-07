@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -59,6 +59,7 @@ class ParkingSlot(Base):
     last_updated = Column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
 
     bookings = relationship("Booking", back_populates="slot")
+    polygon_mappings = relationship("SlotPolygonMapping", back_populates="slot")
 
 
 class Booking(Base):
@@ -132,3 +133,36 @@ class NotificationPreference(Base):
     promo_offers = Column(Boolean, default=False)
 
     user = relationship("User", back_populates="preferences")
+
+
+class CameraSource(Base):
+    __tablename__ = "camera_sources"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(80), nullable=False)
+    source_type = Column(String(20), nullable=False)
+    stream_url = Column(String(500), nullable=True)
+    device_index = Column(Integer, nullable=True)
+    is_active = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=now_utc)
+
+    user = relationship("User")
+    polygons = relationship("SlotPolygonMapping", back_populates="camera_source", cascade="all, delete-orphan")
+
+
+class SlotPolygonMapping(Base):
+    __tablename__ = "slot_polygon_mappings"
+
+    __table_args__ = (
+        UniqueConstraint("camera_source_id", "slot_id", name="uq_camera_slot_mapping"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    camera_source_id = Column(Integer, ForeignKey("camera_sources.id", ondelete="CASCADE"), nullable=False, index=True)
+    slot_id = Column(Integer, ForeignKey("parking_slots.id", ondelete="CASCADE"), nullable=False, index=True)
+    points_json = Column(Text, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=now_utc, onupdate=now_utc)
+
+    camera_source = relationship("CameraSource", back_populates="polygons")
+    slot = relationship("ParkingSlot", back_populates="polygon_mappings")
