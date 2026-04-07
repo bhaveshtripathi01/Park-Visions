@@ -49,16 +49,29 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
   - Updated typography to `Poppins` + `Source Sans 3`.
   - Added flat vector-style illustrations on landing and auth pages.
   - Restyled buttons, cards, forms, tabs, dashboard grid, and profile/bookings/payment surfaces to look more organic and less AI-generated while preserving all existing content and flows.
+- Added **Real-Time Camera + ML module** with user-selected architecture:
+  - Camera source support for both laptop webcam and external camera URLs (RTSP/HTTP/MJPEG).
+  - YOLOv8n backend inference integrated through OpenCV + Ultralytics.
+  - New protected page: `/api/camera-center` for camera source management, live stream view, and slot mapping.
+  - Manual polygon mapping mode implemented (click-to-map slot polygons, save/delete per slot).
+  - Real-time slot status updates from camera inference now sync to parking slots and dashboard websocket broadcasts.
+  - Added placeholder stream frame for environments with unavailable webcam devices.
+- Post-testing fixes applied:
+  - Fixed vehicle deletion regression (newly added vehicles are deletable when no booking history exists).
+  - Synced camera source persisted `is_active` with runtime pipeline health to avoid false active states on camera-open failures.
+  - Added `/app/memory/test_credentials.md` for reproducible auth/camera test context.
 
 ## Prioritized Backlog
 ### P0 (Must)
 - Add environment-aware secure cookie flags (`secure=True` in HTTPS deployments).
 - Add complete automated E2E suite for dashboard booking and profile actions in CI.
+- Add camera calibration presets + per-camera reconnection policies for production stability.
 
 ### P1 (Should)
 - Add real forgot-password flow (email OTP/reset).
 - Improve payment failure UX with explicit retry timer for reserved-slot release window.
 - Enhance dashboard with floor tabs and richer slot animation deltas.
+- Add multi-camera wall view and per-source health alerts (offline/reconnect/error).
 
 ### P2 (Could)
 - Add operator analytics page (heatmaps, trend charts).
@@ -70,3 +83,4 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
 2. Add automated browser tests for all critical routes and form validations.
 3. Implement true forgot-password and account recovery flow.
 4. Introduce analytics module for parking utilization insights.
+5. Extend camera module with historical occupancy playback and downloadable detection logs.

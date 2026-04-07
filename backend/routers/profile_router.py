@@ -153,23 +153,23 @@ async def remove_vehicle(
     if remaining_count <= 1:
         raise HTTPException(status_code=400, detail="At least one vehicle is required")
 
-    has_history = (
-        db.query(VehicleHistory.id)
-        .filter(VehicleHistory.user_id == current_user.id, VehicleHistory.vehicle_id == vehicle.id)
-        .first()
-        is not None
-    )
     has_bookings = (
         db.query(Booking.id)
         .filter(Booking.user_id == current_user.id, Booking.vehicle_id == vehicle.id)
         .first()
         is not None
     )
-    if has_history or has_bookings:
+    if has_bookings:
         raise HTTPException(
             status_code=400,
             detail="Vehicle has booking history and cannot be removed",
         )
+
+    db.query(VehicleHistory).filter(
+        VehicleHistory.user_id == current_user.id,
+        VehicleHistory.vehicle_id == vehicle.id,
+        VehicleHistory.booking_id.is_(None),
+    ).delete(synchronize_session=False)
 
     db.delete(vehicle)
     db.commit()

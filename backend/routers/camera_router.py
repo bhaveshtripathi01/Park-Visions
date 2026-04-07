@@ -1,4 +1,5 @@
 import json
+import time
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -25,6 +26,12 @@ def source_payload(source: CameraSource):
         "is_active": source.is_active,
         "status": status,
     }
+
+
+def sync_runtime_flag(source: CameraSource):
+    runtime_status = camera_service.get_status(source.id)
+    source.is_active = runtime_status["running"]
+    return runtime_status
 
 
 @router.get("/slots")
@@ -54,6 +61,15 @@ async def list_sources(
     current_user: User = Depends(get_current_user),
 ):
     sources = db.query(CameraSource).filter(CameraSource.user_id == current_user.id).all()
+    changed = False
+    for source in sources:
+        runtime = camera_service.get_status(source.id)
+        if source.is_active != runtime["running"]:
+            source.is_active = runtime["running"]
+            changed = True
+    if changed:
+        db.commit()
+
     return {"sources": [source_payload(source) for source in sources]}
 
 
@@ -125,7 +141,8 @@ async def start_source(
         raise HTTPException(status_code=404, detail="Camera source not found")
 
     camera_service.start_pipeline(source.id, source.source_type, source.stream_url, source.device_index)
-    source.is_active = True
+    time.sleep(0.35)
+    source.is_active = camera_service.get_status(source.id)["running"]
     db.commit()
     return {"message": "Camera started", "source": source_payload(source)}
 
@@ -165,7 +182,12 @@ async def source_status(
     if not source:
         raise HTTPException(status_code=404, detail="Camera source not found")
 
-    return source_payload(source)
+    runtime = sync_runtime_flag(source)
+    db.commit()
+
+    payload = source_payload(source)
+    payload["status"] = runtime
+    return payload
 
 
 @router.get("/sources/{source_id}/stream")
