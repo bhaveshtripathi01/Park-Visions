@@ -1,5 +1,16 @@
 (function () {
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  function getCookieValue(name) {
+    const cookie = document.cookie
+      .split(";")
+      .map((entry) => entry.trim())
+      .find((entry) => entry.startsWith(`${name}=`));
+    return cookie ? decodeURIComponent(cookie.split("=")[1]) : "";
+  }
+
+  function getCsrfToken() {
+    const metaToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+    return metaToken || getCookieValue("csrf_token");
+  }
 
   function showToast(message, type = "success") {
     const stack = document.getElementById("toast-stack");
@@ -22,7 +33,14 @@
     };
 
     if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-      headers["X-CSRF-Token"] = csrfToken;
+      let csrfToken = getCsrfToken();
+      if (!csrfToken) {
+        await fetch("/api/", { credentials: "include" });
+        csrfToken = getCsrfToken();
+      }
+      if (csrfToken) {
+        headers["X-CSRF-Token"] = csrfToken;
+      }
     }
 
     const response = await fetch(url, {
@@ -140,7 +158,7 @@
   setupMiniGrid();
 
   window.ParkVision = {
-    csrfToken,
+    getCsrfToken,
     showToast,
     fetchJSON,
     formatRupee(amount) {

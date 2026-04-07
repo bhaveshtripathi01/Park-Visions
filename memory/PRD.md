@@ -60,6 +60,7 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
   - Fixed vehicle deletion regression (newly added vehicles are deletable when no booking history exists).
   - Synced camera source persisted `is_active` with runtime pipeline health to avoid false active states on camera-open failures.
   - Added `/app/memory/test_credentials.md` for reproducible auth/camera test context.
+  - Fixed CSRF robustness issue by reading token dynamically from meta/cookie per request and auto-refreshing token context before mutating API calls.
 
 ## Prioritized Backlog
 ### P0 (Must)
