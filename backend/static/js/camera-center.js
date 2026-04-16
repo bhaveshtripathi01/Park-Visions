@@ -259,6 +259,26 @@
     });
   }
 
+  function drawSummaryBar() {
+    const total = state.savedPolygons.length;
+    if (!total) return;
+
+    const occupied = state.savedPolygons.filter((polygon) => state.occupiedSlotCodes.includes(polygon.slot_code)).length;
+    const free = Math.max(total - occupied, 0);
+
+    const ctx = elements.overlayCanvas.getContext("2d");
+    const width = 210;
+    const height = 38;
+    const x = 14;
+    const y = 14;
+
+    ctx.fillStyle = "#57bf7a";
+    ctx.fillRect(x, y, width, height);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 18px Poppins";
+    ctx.fillText(`Free: ${free}/${total}`, x + 12, y + 25);
+  }
+
   function renderOverlay() {
     syncCanvasSize();
     const ctx = elements.overlayCanvas.getContext("2d");
@@ -272,11 +292,12 @@
         point[0] * elements.overlayCanvas.width,
         point[1] * elements.overlayCanvas.height,
       ]);
-      drawPolygon(pointsPx, strokeColor, `${polygon.slot_code} ${isOccupied ? "Occupied" : "Free"}`, fillColor);
+      drawPolygon(pointsPx, strokeColor, `${polygon.slot_code}`, fillColor);
     });
 
     drawPolygon(state.draftPoints, "#f26c4f", "Draft");
     drawDetections();
+    drawSummaryBar();
   }
 
   function renderSavedPolygons() {
@@ -389,7 +410,7 @@
     stopBrowserCaptureLoop();
     state.browserFrameTimer = setInterval(() => {
       sendBrowserFrame();
-    }, 750);
+    }, 500);
     sendBrowserFrame();
   }
 

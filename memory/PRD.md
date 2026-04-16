@@ -58,6 +58,10 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
   - Added placeholder stream frame for environments with unavailable webcam devices.
   - Added browser-laptop camera mode (`My Laptop Camera`) with frame upload inference endpoint and live detection overlays.
   - Added occupancy color coding for mapped parking regions: **green = free**, **red = occupied** on camera overlays.
+- Updated segmentation overlay to match user reference style:
+  - Slot box labels now show slot code only.
+  - Added real-time top summary bar on camera feed: `Free: X/Total`.
+  - Increased camera inference/update cadence to ~2 FPS for near real-time segment refresh.
 - Post-testing fixes applied:
   - Fixed vehicle deletion regression (newly added vehicles are deletable when no booking history exists).
   - Synced camera source persisted `is_active` with runtime pipeline health to avoid false active states on camera-open failures.

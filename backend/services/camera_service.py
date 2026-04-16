@@ -305,10 +305,13 @@ class CameraService:
 
                 # BGR colors: occupied=red, free=green
                 color = (95, 95, 230) if is_occupied else (87, 191, 122)
+                overlay = frame.copy()
+                cv2.fillPoly(overlay, [np.array(polygon_px, dtype=np.int32)], color)
+                cv2.addWeighted(overlay, 0.16, frame, 0.84, 0, frame)
                 cv2.polylines(frame, [np.array(polygon_px, dtype=np.int32)], True, color, 2)
                 cv2.putText(
                     frame,
-                    f"{slot.slot_code}: {'occupied' if is_occupied else 'free'}",
+                    f"{slot.slot_code}",
                     (polygon_px[0][0], max(16, polygon_px[0][1] - 6)),
                     cv2.FONT_HERSHEY_SIMPLEX,
                     0.45,
@@ -318,6 +321,21 @@ class CameraService:
                 )
 
             pipeline.occupied_slots = occupied_codes
+
+            total_mapped = len(polygons)
+            if total_mapped > 0:
+                free_count = max(total_mapped - len(occupied_codes), 0)
+                cv2.rectangle(frame, (16, 16), (272, 62), (87, 191, 122), -1)
+                cv2.putText(
+                    frame,
+                    f"Free: {free_count}/{total_mapped}",
+                    (28, 47),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (255, 255, 255),
+                    2,
+                    cv2.LINE_AA,
+                )
 
             if changed_slots:
                 db.commit()
@@ -383,7 +401,7 @@ class CameraService:
                 )
 
             now = time.time()
-            if now - last_status_update >= 1.0:
+            if now - last_status_update >= 0.5:
                 self._update_slot_status_from_camera(pipeline, frame, detections)
                 last_status_update = now
 
