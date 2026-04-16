@@ -79,3 +79,7 @@ class CameraSourceCreateRequest(BaseModel):
 class SlotPolygonSaveRequest(BaseModel):
     slot_id: int
     points: list[list[float]]
+
+
+class BrowserFrameRequest(BaseModel):
+    frame_base64: str

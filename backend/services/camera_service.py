@@ -3,6 +3,7 @@ import json
 import threading
 import time
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -42,6 +43,7 @@ class CameraPipeline:
 class CameraService:
     def __init__(self):
         self.pipelines: dict[int, CameraPipeline] = {}
+        self.browser_runtime: dict[int, dict] = {}
         self.model = None
         self.main_loop = None
         self.placeholder_frame = self._create_placeholder_frame()
@@ -127,6 +129,75 @@ class CameraService:
     def remove_pipeline(self, source_id: int):
         self.stop_pipeline(source_id)
         self.pipelines.pop(source_id, None)
+        self.browser_runtime.pop(source_id, None)
+
+    def set_browser_active(self, source_id: int, active: bool):
+        current = self.browser_runtime.get(
+            source_id,
+            {
+                "running": False,
+                "model_loaded": self.model is not None,
+                "detections_count": 0,
+                "occupied_slots": [],
+                "fps": 0,
+                "last_error": None,
+                "frame_size": {"width": 0, "height": 0},
+            },
+        )
+        current["running"] = active
+        if not active:
+            current["detections_count"] = 0
+            current["fps"] = 0
+            current["last_error"] = None
+        self.browser_runtime[source_id] = current
+
+    def process_browser_frame(self, source_id: int, frame_bytes: bytes):
+        frame_array = np.frombuffer(frame_bytes, dtype=np.uint8)
+        frame = cv2.imdecode(frame_array, cv2.IMREAD_COLOR)
+        if frame is None:
+            raise ValueError("Invalid frame")
+
+        start = time.time()
+        detections = self._predict_vehicles(frame)
+
+        runtime_stub = SimpleNamespace(source_id=source_id, occupied_slots=[])
+        self._update_slot_status_from_camera(runtime_stub, frame, detections)
+
+        frame_h, frame_w = frame.shape[:2]
+        response_detections = []
+        for det in detections:
+            x1, y1, x2, y2 = det["bbox"]
+            response_detections.append(
+                {
+                    "label": det["label"],
+                    "conf": round(det["conf"], 3),
+                    "bbox": [
+                        x1 / frame_w,
+                        y1 / frame_h,
+                        x2 / frame_w,
+                        y2 / frame_h,
+                    ],
+                }
+            )
+
+        elapsed = max(0.001, time.time() - start)
+        fps = round(1.0 / elapsed, 2)
+        self.browser_runtime[source_id] = {
+            "running": True,
+            "model_loaded": self.model is not None,
+            "detections_count": len(detections),
+            "occupied_slots": runtime_stub.occupied_slots,
+            "fps": fps,
+            "last_error": None,
+            "frame_size": {"width": frame_w, "height": frame_h},
+        }
+
+        return {
+            "detections": response_detections,
+            "occupied_slots": runtime_stub.occupied_slots,
+            "fps": fps,
+            "detections_count": len(detections),
+        }
 
     def _open_capture(self, pipeline: CameraPipeline):
         if pipeline.source_type == "webcam":
@@ -232,7 +303,8 @@ class CameraService:
                     slot.status = target_status
                     changed_slots.append(slot)
 
-                color = (87, 191, 122) if is_occupied else (93, 110, 150)
+                # BGR colors: occupied=red, free=green
+                color = (95, 95, 230) if is_occupied else (87, 191, 122)
                 cv2.polylines(frame, [np.array(polygon_px, dtype=np.int32)], True, color, 2)
                 cv2.putText(
                     frame,
@@ -330,27 +402,32 @@ class CameraService:
 
     def get_status(self, source_id: int):
         pipeline = self.pipelines.get(source_id)
-        if not pipeline:
+        if pipeline:
             return {
-                "running": False,
+                "running": pipeline.running,
                 "model_loaded": self.model is not None,
-                "detections_count": 0,
-                "occupied_slots": [],
-                "fps": 0,
-                "last_error": None,
+                "detections_count": pipeline.detections_count,
+                "occupied_slots": pipeline.occupied_slots,
+                "fps": round(pipeline.fps, 2),
+                "last_error": pipeline.last_error,
+                "frame_size": {
+                    "width": pipeline.latest_frame_size[0],
+                    "height": pipeline.latest_frame_size[1],
+                },
             }
 
+        browser_status = self.browser_runtime.get(source_id)
+        if browser_status:
+            return browser_status
+
         return {
-            "running": pipeline.running,
+            "running": False,
             "model_loaded": self.model is not None,
-            "detections_count": pipeline.detections_count,
-            "occupied_slots": pipeline.occupied_slots,
-            "fps": round(pipeline.fps, 2),
-            "last_error": pipeline.last_error,
-            "frame_size": {
-                "width": pipeline.latest_frame_size[0],
-                "height": pipeline.latest_frame_size[1],
-            },
+            "detections_count": 0,
+            "occupied_slots": [],
+            "fps": 0,
+            "last_error": None,
+            "frame_size": {"width": 0, "height": 0},
         }
 
     def frame_generator(self, source_id: int):

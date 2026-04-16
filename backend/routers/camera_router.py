@@ -1,5 +1,6 @@
 import json
 import time
+import base64
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 from auth import get_current_user, sanitize_text, verify_csrf
 from database import get_db
 from models import CameraSource, ParkingSlot, SlotPolygonMapping, User
-from schemas import CameraSourceCreateRequest, SlotPolygonSaveRequest
+from schemas import BrowserFrameRequest, CameraSourceCreateRequest, SlotPolygonSaveRequest
 from services.camera_service import camera_service
 
 
@@ -81,14 +82,18 @@ async def create_source(
     _: None = Depends(verify_csrf),
 ):
     source_type = sanitize_text(payload.source_type).lower()
-    if source_type not in {"webcam", "ip"}:
-        raise HTTPException(status_code=400, detail="source_type must be webcam or ip")
+    if source_type not in {"webcam", "ip", "browser"}:
+        raise HTTPException(status_code=400, detail="source_type must be webcam, ip, or browser")
 
     if source_type == "webcam" and payload.device_index is None:
         raise HTTPException(status_code=400, detail="device_index is required for webcam source")
 
     if source_type == "ip" and not payload.stream_url:
         raise HTTPException(status_code=400, detail="stream_url is required for ip source")
+
+    if source_type == "browser":
+        payload.device_index = None
+        payload.stream_url = None
 
     source = CameraSource(
         user_id=current_user.id,
@@ -140,9 +145,13 @@ async def start_source(
     if not source:
         raise HTTPException(status_code=404, detail="Camera source not found")
 
-    camera_service.start_pipeline(source.id, source.source_type, source.stream_url, source.device_index)
-    time.sleep(0.35)
-    source.is_active = camera_service.get_status(source.id)["running"]
+    if source.source_type == "browser":
+        camera_service.set_browser_active(source.id, True)
+        source.is_active = True
+    else:
+        camera_service.start_pipeline(source.id, source.source_type, source.stream_url, source.device_index)
+        time.sleep(0.35)
+        source.is_active = camera_service.get_status(source.id)["running"]
     db.commit()
     return {"message": "Camera started", "source": source_payload(source)}
 
@@ -162,7 +171,10 @@ async def stop_source(
     if not source:
         raise HTTPException(status_code=404, detail="Camera source not found")
 
-    camera_service.stop_pipeline(source.id)
+    if source.source_type == "browser":
+        camera_service.set_browser_active(source.id, False)
+    else:
+        camera_service.stop_pipeline(source.id)
     source.is_active = False
     db.commit()
     return {"message": "Camera stopped", "source": source_payload(source)}
@@ -208,6 +220,46 @@ async def source_stream(
         camera_service.frame_generator(source_id),
         media_type="multipart/x-mixed-replace; boundary=frame",
     )
+
+
+@router.post("/sources/{source_id}/browser-frame")
+async def browser_frame_inference(
+    source_id: int,
+    payload: BrowserFrameRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    _: None = Depends(verify_csrf),
+):
+    source = (
+        db.query(CameraSource)
+        .filter(CameraSource.id == source_id, CameraSource.user_id == current_user.id)
+        .first()
+    )
+    if not source:
+        raise HTTPException(status_code=404, detail="Camera source not found")
+
+    if source.source_type != "browser":
+        raise HTTPException(status_code=400, detail="browser-frame endpoint supports only browser camera source")
+
+    if not source.is_active:
+        raise HTTPException(status_code=400, detail="Start browser camera source first")
+
+    try:
+        frame_bytes = base64.b64decode(payload.frame_base64)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="Invalid frame payload") from exc
+
+    try:
+        inference = camera_service.process_browser_frame(source_id, frame_bytes)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    status = camera_service.get_status(source_id)
+    return {
+        "message": "Frame processed",
+        "status": status,
+        "inference": inference,
+    }
 
 
 @router.get("/sources/{source_id}/polygons")

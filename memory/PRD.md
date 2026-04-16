@@ -56,6 +56,8 @@ Build a complete, dynamic, responsive multi-page web application called **Park V
   - Manual polygon mapping mode implemented (click-to-map slot polygons, save/delete per slot).
   - Real-time slot status updates from camera inference now sync to parking slots and dashboard websocket broadcasts.
   - Added placeholder stream frame for environments with unavailable webcam devices.
+  - Added browser-laptop camera mode (`My Laptop Camera`) with frame upload inference endpoint and live detection overlays.
+  - Added occupancy color coding for mapped parking regions: **green = free**, **red = occupied** on camera overlays.
 - Post-testing fixes applied:
   - Fixed vehicle deletion regression (newly added vehicles are deletable when no booking history exists).
   - Synced camera source persisted `is_active` with runtime pipeline health to avoid false active states on camera-open failures.

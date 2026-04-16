@@ -305,6 +305,14 @@
     background: #f8f2e8;
 }
 
+.camera-stream-stage video {
+    width: 100%;
+    display: block;
+    min-height: 340px;
+    object-fit: contain;
+    background: #f8f2e8;
+}
+
 .camera-stream-stage canvas {
     position: absolute;
     inset: 0;
